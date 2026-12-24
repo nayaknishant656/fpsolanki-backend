@@ -7,7 +7,7 @@ import authRoutes from "./routing/authRoutes.js";
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5001;
 
 const allowedOrigins = (
   process.env.CORS_ORIGIN || "http://localhost:3000,http://localhost:5173"
