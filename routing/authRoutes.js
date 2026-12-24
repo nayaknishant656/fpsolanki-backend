@@ -1,9 +1,8 @@
 import { Router } from "express";
 import { authMiddleware } from "../auth/authMiddleware.js";
-import { checkAuth } from "../controllers/authController.js";
 
 const router = Router();
 
-router.post("/check", authMiddleware, checkAuth);
+router.post("/check", authMiddleware);
 
 export default router;
