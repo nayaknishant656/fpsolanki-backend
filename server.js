@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import pool from "./connect_db/db.js";
 import authRoutes from "./routing/authRoutes.js";
 import formRoutes from "./routing/formRoutes.js";
+import userRoutes from "./routing/userRoutes.js";
 
 
 dotenv.config();
@@ -12,7 +13,7 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 
 const allowedOrigins = (
-  process.env.CORS_ORIGIN || "http://localhost:3000,http://localhost:5173"
+  process.env.CORS_ORIGIN || "http://localhost:3000,http://localhost:5173,https://fpsolanki.vercel.app"
 )
   .split(",")
   .map((origin) => origin.trim())
@@ -51,6 +52,7 @@ app.get("/", async (_req, res) => {
 // Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/form", formRoutes);
+app.use("/api/users", userRoutes);
 
 // Only start listener locally (Vercel handles serverless invocation)
 if (!process.env.VERCEL) {
