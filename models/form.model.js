@@ -1,4 +1,4 @@
-import pool from "../config/db.js";
+import pool from "../connect_db/db.js";
 
 export const createForm = async (user_id, title, details, priority) => {
     const result = await pool.query(
