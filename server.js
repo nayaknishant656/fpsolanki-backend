@@ -46,7 +46,11 @@ app.use(
 );
 app.use(express.json());
 
-// Basic health check
+// Silence Chrome DevTools workspace probe 404 CSP warning
+app.get("/.well-known/appspecific/com.chrome.devtools.json", (_req, res) => {
+  res.status(204).end();
+});
+
 app.get("/", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
@@ -56,7 +60,6 @@ app.get("/", async (_req, res) => {
   }
 });
 
-// Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/form", formRoutes);
 app.use("/api/users", userRoutes);
