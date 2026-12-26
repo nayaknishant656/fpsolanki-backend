@@ -5,6 +5,7 @@ import pool from "./connect_db/db.js";
 import authRoutes from "./routing/authRoutes.js";
 import formRoutes from "./routing/formRoutes.js";
 import userRoutes from "./routing/userRoutes.js";
+import logRoutes from "./routing/logRoutes.js";
 
 
 dotenv.config();
@@ -63,6 +64,7 @@ app.get("/", async (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/form", formRoutes);
 app.use("/api/users", userRoutes);
+app.use("/api/logs", logRoutes);
 
 // Only start listener locally (Vercel handles serverless invocation)
 if (!process.env.VERCEL) {
