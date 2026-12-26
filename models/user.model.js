@@ -9,3 +9,14 @@ export const getUsers = async () => {
 
     return result.rows;
 };
+
+export const getUserById = async (userId) => {
+    const result = await pool.query(
+        `SELECT *
+         FROM public.requests
+         WHERE user_id = $1`,
+        [userId]
+    );
+
+    return result.rows;
+};
