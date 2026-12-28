@@ -6,6 +6,7 @@ import authRoutes from "./routing/authRoutes.js";
 import formRoutes from "./routing/formRoutes.js";
 import userRoutes from "./routing/userRoutes.js";
 import logRoutes from "./routing/logRoutes.js";
+import rbacRoutes from "./routing/rbac.route.js";
 
 
 dotenv.config();
@@ -65,6 +66,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/form", formRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/logs", logRoutes);
+app.use("/api/rbac", rbacRoutes);
 
 // Only start listener locally (Vercel handles serverless invocation)
 if (!process.env.VERCEL) {
