@@ -1,63 +1,97 @@
-import { createForm as createFormModel } from "../models/form.model.js";
+import {
+    createForm as createFormModel,
+    getRequestsByUserId as getRequestsByUserIdModel,
+    getAllRequests as getAllRequestsModel
+} from "../models/form.model.js";
 
+
+// Create a new request
 export const createForm = async (req, res) => {
     try {
         const { title, details, priority } = req.body;
+        const user_id = req.user.user_id;
 
-        const user_id = 1; // Temporary testing user
-
-        // Validate title
-        if (
-            typeof title !== "string" ||
-            !/^.{3,100}$/.test(title.trim())
-        ) {
+        if (!title?.trim() || !details?.trim() || !priority) {
             return res.status(400).json({
                 success: false,
-                message: "Title must contain 3–100 characters.",
+                message: "All fields are required"
             });
         }
 
-        // Validate details
-        if (
-            typeof details !== "string" ||
-            !/^[\s\S]{10,1000}$/.test(details.trim())
-        ) {
-            return res.status(400).json({
-                success: false,
-                message: "Details must contain 10–1000 characters.",
-            });
-        }
-
-        // Validate priority
         if (!["low", "medium", "high"].includes(priority)) {
             return res.status(400).json({
                 success: false,
-                message: "Invalid priority.",
+                message: "Invalid priority"
             });
         }
 
-        // Insert form data
-        const data = await createFormModel(
+        const request = await createFormModel({
             user_id,
-            title.trim(),
-            details.trim(),
+            title,
+            details,
             priority
-        );
+        });
 
         return res.status(201).json({
             success: true,
-            message: "Form created successfully",
-            data,
+            message: "Request created successfully",
+            data: request
         });
 
     } catch (error) {
-        console.error("Form creation error:", error);
+        console.error("Create request error:", error.message);
 
         return res.status(500).json({
             success: false,
-            message: "Failed to create form",
-            error: error.message,
-            code: error.code
+            message: "Failed to create request"
+        });
+    }
+};
+
+
+// Fetch own requests — User, Manager and Admin
+export const getRequestsByUserId = async (req, res) => {
+    try {
+        const userId = req.user.user_id;
+
+        const requests = await getRequestsByUserIdModel(userId);
+
+        return res.status(200).json({
+            success: true,
+            message: "User requests fetched successfully",
+            total: requests.length,
+            data: requests
+        });
+
+    } catch (error) {
+        console.error("Fetch user requests error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch user requests"
+        });
+    }
+};
+
+
+// Fetch all requests — Admin and Manager
+export const getAllRequests = async (req, res) => {
+    try {
+        const requests = await getAllRequestsModel();
+
+        return res.status(200).json({
+            success: true,
+            message: "All requests fetched successfully",
+            total: requests.length,
+            data: requests
+        });
+
+    } catch (error) {
+        console.error("Fetch all requests error:", error.message);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch all requests"
         });
     }
 };
