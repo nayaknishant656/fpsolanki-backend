@@ -16,7 +16,7 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 
 const allowedOrigins = (
-  process.env.CORS_ORIGIN || "http://localhost:3000,http://localhost:5173,https://fpsolanki.vercel.app"
+  process.env.CORS_ORIGIN || "http://localhost:3000,http://localhost:5173,https://fpsolanki.vercel.app,http://localhost:5001"
 )
   .split(",")
   .map((origin) => origin.trim())
@@ -30,21 +30,33 @@ app.use((req, res, next) => {
 });
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.includes("*") || allowedOrigins.includes(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`Origin ${origin} not allowed by CORS`));
-    },
-    credentials: true,
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: [
-      "Content-Type",
-      "Authorization",
-      "x-user-email",
-      "x-user-password",
-    ],
+  cors((req, callback) => {
+    const origin = req.header("Origin");
+    const proto = req.header("x-forwarded-proto") || req.protocol;
+    const host = req.get("host");
+    const sameOrigin = host ? `${proto}://${host}` : null;
+
+    const isAllowed =
+      !origin ||
+      allowedOrigins.includes("*") ||
+      allowedOrigins.includes(origin) ||
+      (sameOrigin && origin === sameOrigin);
+
+    if (isAllowed) {
+      return callback(null, {
+        origin: true,
+        credentials: true,
+        methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allowedHeaders: [
+          "Content-Type",
+          "Authorization",
+          "x-user-email",
+          "x-user-password",
+        ],
+      });
+    }
+
+    return callback(new Error(`Origin ${origin} not allowed by CORS`));
   })
 );
 app.use(express.json());
